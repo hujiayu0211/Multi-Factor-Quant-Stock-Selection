@@ -1,0 +1,42 @@
+# Multi-factor pipeline configuration
+
+universe:
+  start: "2015-01"
+  end: "2025-12"
+  drop_industry_l1: ["J"]        # financials
+  min_months_listed: 6
+  drop_st: true
+  consolidated_only: true         # Typrep == A
+
+point_in_time:
+  fundamentals: "annual"          # annual reports only for flow variables
+  statutory_lag_months: 4         # annual report usable from end of April next year
+
+factors:
+  core: ["value", "quality", "momentum", "liquidity", "size"]
+  risk: ["low_vol", "low_beta", "idio_vol"]
+  value_components: ["bp", "ep", "sp", "cfp"]
+  quality_components: ["roe", "gp_a", "neg_leverage"]
+  momentum: "12-1 (skip most recent month)"
+  winsorize: [0.01, 0.99]
+  neutralize: ["industry", "size"]   # size factor is industry-neutralized only
+
+benchmark:
+  index: "000300"                 # CSI 300, compounded daily -> monthly
+  fallback: "market_cap_weighted" # cap-weighted own-universe benchmark
+
+models:
+  linear:
+    lookback: 12
+    weight: "ICIR"
+  lgbm:
+    train_window: 36
+    min_train: 24
+    learning_rate: 0.02
+    num_leaves: 31
+    max_depth: 5
+
+backtest:
+  quantiles: 5
+  rebalance: "monthly"
+  weighting: "market_cap"
